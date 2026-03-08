@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<module>
+    <name>sc_replace_text</name>
+    <displayName><![CDATA[SC Replace Text]]></displayName>
+    <version><![CDATA[1.0.0]]></version>
+    <description><![CDATA[Find and replace text or URLs across all database text columns.]]></description>
+    <author><![CDATA[Scriptami]]></author>
+    <tab><![CDATA[administration]]></tab>
+    <is_configurable>0</is_configurable>
+    <need_instance>0</need_instance>
+    <limited_countries></limited_countries>
+</module>

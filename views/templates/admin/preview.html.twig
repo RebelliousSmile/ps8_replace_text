@@ -1,0 +1,178 @@
+{% extends '@PrestaShop/Admin/layout.html.twig' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-header-title">
+                    <i class="material-icons">preview</i>
+                    {{ 'Preview: Replace Text'|trans({}, 'Modules.Screplacetext.Admin') }}
+                </h3>
+            </div>
+            <div class="card-body">
+
+                {% if not result.success %}
+                    <div class="alert alert-danger">
+                        <i class="material-icons">error</i>
+                        {{ result.error|default('Preview failed.') }}
+                    </div>
+                    <a href="{{ path('sc_replace_text_index') }}" class="btn btn-outline-secondary">
+                        {{ 'Back'|trans({}, 'Admin.Actions') }}
+                    </a>
+                {% else %}
+
+                    {# Summary alert #}
+                    <div class="alert alert-info">
+                        <i class="material-icons">info</i>
+                        <strong>{{ result.description }}</strong>
+                    </div>
+
+                    {# Stats #}
+                    {% if result.changes is defined %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-header-title mb-0">
+                                <i class="material-icons">bar_chart</i>
+                                {{ 'Summary'|trans({}, 'Modules.Screplacetext.Admin') }}
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table mb-0">
+                                <tbody>
+                                    <tr>
+                                        <th>{{ 'Columns scanned'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <td>{{ result.changes.columns_scanned }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>{{ 'Columns with matches'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <td><strong class="{{ result.changes.columns_with_matches > 0 ? 'text-warning' : 'text-success' }}">{{ result.changes.columns_with_matches }}</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <th>{{ 'Total rows to update'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <td><strong class="{{ result.changes.total_rows_affected > 0 ? 'text-warning' : 'text-success' }}">{{ result.changes.total_rows_affected }}</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {# Nothing to do #}
+                    {% if result.changes is defined and result.changes.total_rows_affected == 0 %}
+                    <div class="alert alert-success">
+                        <i class="material-icons">check_circle</i>
+                        <strong>{{ 'Nothing to replace'|trans({}, 'Modules.Screplacetext.Admin') }}</strong>
+                        — {{ 'No occurrences of the search term were found in the database.'|trans({}, 'Modules.Screplacetext.Admin') }}
+                    </div>
+                    {% endif %}
+
+                    {# Steps #}
+                    {% if result.steps is defined and result.steps is not empty %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-header-title mb-0">
+                                <i class="material-icons">list</i>
+                                {{ 'Columns to update'|trans({}, 'Modules.Screplacetext.Admin') }}
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-striped mb-0">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th style="width:50px">#</th>
+                                        <th>{{ 'Table.Column'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <th class="text-right">{{ 'Rows'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <th class="text-center" style="width:100px">{{ 'Status'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for step in result.steps %}
+                                    <tr>
+                                        <td><span class="badge badge-secondary">{{ step.step }}</span></td>
+                                        <td><code>{{ step.label }}</code></td>
+                                        <td class="text-right">
+                                            <strong class="text-warning">{{ step.to_update }}</strong>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge badge-warning">
+                                                <i class="material-icons" style="font-size:14px;vertical-align:middle;">schedule</i>
+                                                {{ 'Pending'|trans({}, 'Modules.Screplacetext.Admin') }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {# Sample diffs #}
+                    {% if result.samples is defined and result.samples is not empty %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-header-title mb-0">
+                                <i class="material-icons">compare</i>
+                                {{ 'Sample changes (up to 20)'|trans({}, 'Modules.Screplacetext.Admin') }}
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-sm mb-0">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th style="width:180px">{{ 'Location'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <th>{{ 'Before'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <th>{{ 'After'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for sample in result.samples %}
+                                    <tr>
+                                        <td><small class="text-muted"><code>{{ sample.table }}.{{ sample.column }}</code></small></td>
+                                        <td><small class="text-danger">{{ sample.before }}</small></td>
+                                        <td><small class="text-success">{{ sample.after }}</small></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                {% endif %}
+            </div>
+
+            {% if result.success and result.changes is defined and result.changes.total_rows_affected > 0 %}
+            <div class="card-footer">
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{{ path('sc_replace_text_index') }}" class="btn btn-outline-secondary">
+                        <i class="material-icons">arrow_back</i>
+                        {{ 'Cancel'|trans({}, 'Admin.Actions') }}
+                    </a>
+                    <form method="POST" action="{{ path('sc_replace_text_apply') }}" id="apply-form">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="old_value" value="{{ old_value|e('html_attr') }}">
+                        <input type="hidden" name="new_value" value="{{ new_value|e('html_attr') }}">
+                        <input type="hidden" name="label" value="{{ label|e('html_attr') }}">
+                        <button type="submit" class="btn btn-danger" id="apply-btn"
+                                onclick="this.disabled=true; this.innerHTML='<i class=\'material-icons\'>hourglass_empty</i> Processing...'; this.form.submit();">
+                            <i class="material-icons">find_replace</i>
+                            {{ 'Apply Replacement'|trans({}, 'Modules.Screplacetext.Admin') }}
+                            <span class="badge badge-light ml-1">{{ result.changes.total_rows_affected }} rows</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% elseif result.success %}
+            <div class="card-footer">
+                <a href="{{ path('sc_replace_text_index') }}" class="btn btn-outline-secondary">
+                    <i class="material-icons">arrow_back</i>
+                    {{ 'Back'|trans({}, 'Admin.Actions') }}
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

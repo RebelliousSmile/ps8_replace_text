@@ -1,0 +1,142 @@
+{% extends '@PrestaShop/Admin/layout.html.twig' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+
+        {# Flash messages #}
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+        {% for message in app.flashes('error') %}
+            <div class="alert alert-danger">{{ message }}</div>
+        {% endfor %}
+
+        {# Main form card #}
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-header-title mb-0">
+                    <i class="material-icons">find_replace</i>
+                    {{ 'Find & Replace Text'|trans({}, 'Modules.Screplacetext.Admin') }}
+                </h3>
+                <a href="{{ path('sc_replace_text_backups') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="material-icons">history</i>
+                    {{ 'View Backups'|trans({}, 'Modules.Screplacetext.Admin') }}
+                </a>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    {{ 'Search and replace a string across all text columns in the database. A backup is created before each replacement so you can restore if needed.'|trans({}, 'Modules.Screplacetext.Admin') }}
+                </p>
+
+                {# Presets #}
+                <div class="mb-4">
+                    <strong>{{ 'Presets'|trans({}, 'Modules.Screplacetext.Admin') }}</strong>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        {% for key, preset in presets %}
+                        <button type="button"
+                                class="btn btn-outline-secondary btn-sm"
+                                title="{{ preset.description }}"
+                                onclick="applyPreset({{ {
+                                    old: preset.placeholder_old,
+                                    new: preset.placeholder_new,
+                                    label: preset.label
+                                }|json_encode }})">
+                            <i class="material-icons" style="font-size:16px;vertical-align:middle;">tune</i>
+                            {{ preset.label }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                    <small class="text-muted">{{ 'Presets pre-fill the form fields as a starting point.'|trans({}, 'Modules.Screplacetext.Admin') }}</small>
+                </div>
+
+                <form method="POST" action="{{ path('sc_replace_text_preview') }}" id="replace-form">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <label for="old_value" class="form-control-label">
+                                    {{ 'Search for'|trans({}, 'Modules.Screplacetext.Admin') }}
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input type="text"
+                                       id="old_value"
+                                       name="old_value"
+                                       class="form-control"
+                                       value="{{ old_value|e('html_attr') }}"
+                                       placeholder="{{ 'Text or URL to search'|trans({}, 'Modules.Screplacetext.Admin') }}"
+                                       required>
+                                <small class="form-text text-muted">
+                                    {{ 'Case-insensitive. The original case of each match will be preserved in the replacement.'|trans({}, 'Modules.Screplacetext.Admin') }}
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="col-md-1 d-flex align-items-center justify-content-center" style="padding-top: 1.5rem;">
+                            <i class="material-icons text-muted">arrow_forward</i>
+                        </div>
+
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <label for="new_value" class="form-control-label">
+                                    {{ 'Replace with'|trans({}, 'Modules.Screplacetext.Admin') }}
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input type="text"
+                                       id="new_value"
+                                       name="new_value"
+                                       class="form-control"
+                                       value="{{ new_value|e('html_attr') }}"
+                                       placeholder="{{ 'Replacement text or URL'|trans({}, 'Modules.Screplacetext.Admin') }}"
+                                       required>
+                                <small class="form-text text-muted">
+                                    {{ 'The replacement value.'|trans({}, 'Modules.Screplacetext.Admin') }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="label" class="form-control-label">
+                                    {{ 'Operation label'|trans({}, 'Modules.Screplacetext.Admin') }}
+                                </label>
+                                <input type="text"
+                                       id="label"
+                                       name="label"
+                                       class="form-control"
+                                       value="{{ label|e('html_attr') }}"
+                                       placeholder="{{ 'e.g. Domain migration 2025'|trans({}, 'Modules.Screplacetext.Admin') }}">
+                                <small class="form-text text-muted">
+                                    {{ 'Optional label to identify this operation in the backup list.'|trans({}, 'Modules.Screplacetext.Admin') }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="material-icons">preview</i>
+                            {{ 'Preview'|trans({}, 'Modules.Screplacetext.Admin') }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function applyPreset(preset) {
+    document.getElementById('old_value').value = preset.old;
+    document.getElementById('new_value').value = preset.new;
+    var labelEl = document.getElementById('label');
+    if (labelEl.value === '') {
+        labelEl.value = preset.label;
+    }
+}
+</script>
+{% endblock %}

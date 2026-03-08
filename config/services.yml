@@ -1,0 +1,28 @@
+services:
+  _defaults:
+    public: true
+    autowire: true
+    autoconfigure: true
+
+  # Services
+  sc_replace_text.service.config:
+    class: ScReplaceText\Service\ReplaceTextConfig
+    arguments:
+      - '@doctrine.dbal.default_connection'
+      - '%database_prefix%'
+
+  sc_replace_text.service.replace_text:
+    class: ScReplaceText\Service\ReplaceTextService
+    arguments:
+      - '@doctrine.dbal.default_connection'
+      - '%database_prefix%'
+
+  # Controllers
+  sc_replace_text.controller.replace_text:
+    class: ScReplaceText\Controller\Admin\ReplaceTextController
+    arguments:
+      - '@sc_replace_text.service.replace_text'
+      - '@sc_replace_text.service.config'
+      - '@security.csrf.token_manager'
+    calls:
+      - [setContainer, ['@service_container']]

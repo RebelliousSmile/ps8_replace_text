@@ -1,0 +1,42 @@
+sc_replace_text_index:
+  path: /replace-text
+  methods: [GET, POST]
+  defaults:
+    _controller: sc_replace_text.controller.replace_text::indexAction
+    _legacy_controller: AdminScReplaceText
+    _legacy_link: AdminScReplaceText
+
+sc_replace_text_preview:
+  path: /replace-text/preview
+  methods: [POST]
+  defaults:
+    _controller: sc_replace_text.controller.replace_text::previewAction
+    _legacy_controller: AdminScReplaceText
+
+sc_replace_text_apply:
+  path: /replace-text/apply
+  methods: [POST]
+  defaults:
+    _controller: sc_replace_text.controller.replace_text::applyAction
+    _legacy_controller: AdminScReplaceText
+
+sc_replace_text_backups:
+  path: /replace-text/backups
+  methods: [GET]
+  defaults:
+    _controller: sc_replace_text.controller.replace_text::backupsAction
+    _legacy_controller: AdminScReplaceText
+
+sc_replace_text_restore:
+  path: /replace-text/backups/{operationId}/restore
+  methods: [POST]
+  defaults:
+    _controller: sc_replace_text.controller.replace_text::restoreAction
+    _legacy_controller: AdminScReplaceText
+
+sc_replace_text_delete_backup:
+  path: /replace-text/backups/{operationId}/delete
+  methods: [POST]
+  defaults:
+    _controller: sc_replace_text.controller.replace_text::deleteBackupAction
+    _legacy_controller: AdminScReplaceText

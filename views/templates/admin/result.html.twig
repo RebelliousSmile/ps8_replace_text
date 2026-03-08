@@ -1,0 +1,136 @@
+{% extends '@PrestaShop/Admin/layout.html.twig' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-header-title">
+                    <i class="material-icons">{{ result.success ? 'check_circle' : 'error' }}</i>
+                    {{ 'Replacement Result'|trans({}, 'Modules.Screplacetext.Admin') }}
+                </h3>
+            </div>
+            <div class="card-body">
+
+                {% if not result.success %}
+                    <div class="alert alert-danger">
+                        <i class="material-icons">error</i>
+                        <strong>{{ 'Replacement failed'|trans({}, 'Modules.Screplacetext.Admin') }}</strong>
+                        {% if result.error is defined %}
+                        <p class="mb-0 mt-1">{{ result.error }}</p>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-success">
+                        <i class="material-icons">check_circle</i>
+                        <strong>{{ 'Replacement completed successfully.'|trans({}, 'Modules.Screplacetext.Admin') }}</strong>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-header-title mb-0">
+                                <i class="material-icons">bar_chart</i>
+                                {{ 'Statistics'|trans({}, 'Modules.Screplacetext.Admin') }}
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table mb-0">
+                                <tbody>
+                                    <tr>
+                                        <th>{{ 'Search'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <td><code>{{ old_value|e }}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <th>{{ 'Replace with'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <td><code>{{ new_value|e }}</code></td>
+                                    </tr>
+                                    {% if label %}
+                                    <tr>
+                                        <th>{{ 'Label'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <td>{{ label|e }}</td>
+                                    </tr>
+                                    {% endif %}
+                                    <tr>
+                                        <th>{{ 'Operation ID'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <td><code class="text-muted">{{ result.operation_id }}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <th>{{ 'Rows updated'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <td><strong class="text-success">{{ result.rows_updated }}</strong></td>
+                                    </tr>
+                                    {% if result.rows_skipped_serialized > 0 %}
+                                    <tr>
+                                        <th>{{ 'Rows skipped (serialized)'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <td class="text-muted">{{ result.rows_skipped_serialized }}</td>
+                                    </tr>
+                                    {% endif %}
+                                    {% if result.rows_skipped_ps_config > 0 %}
+                                    <tr>
+                                        <th>{{ 'Rows skipped (PS config keys)'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <td class="text-muted">{{ result.rows_skipped_ps_config }}</td>
+                                    </tr>
+                                    {% endif %}
+                                    {% if result.columns_skipped_no_pk > 0 %}
+                                    <tr>
+                                        <th>{{ 'Columns skipped (no PK)'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <td class="text-muted">{{ result.columns_skipped_no_pk }}</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {% if result.by_table is defined and result.by_table is not empty %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-header-title mb-0">
+                                <i class="material-icons">storage</i>
+                                {{ 'Updated tables'|trans({}, 'Modules.Screplacetext.Admin') }}
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-sm mb-0">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>{{ 'Table'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                        <th class="text-right">{{ 'Rows updated'|trans({}, 'Modules.Screplacetext.Admin') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for table, count in result.by_table %}
+                                    <tr>
+                                        <td><code>{{ table }}</code></td>
+                                        <td class="text-right"><strong>{{ count }}</strong></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="alert alert-info">
+                        <i class="material-icons">backup</i>
+                        {{ 'A backup was created for this operation. You can restore it from the'|trans({}, 'Modules.Screplacetext.Admin') }}
+                        <a href="{{ path('sc_replace_text_backups') }}">{{ 'Backup Operations'|trans({}, 'Modules.Screplacetext.Admin') }}</a>
+                        {{ 'page.'|trans({}, 'Modules.Screplacetext.Admin') }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{{ path('sc_replace_text_index') }}" class="btn btn-outline-secondary">
+                    <i class="material-icons">arrow_back</i>
+                    {{ 'Back to Replace Text'|trans({}, 'Modules.Screplacetext.Admin') }}
+                </a>
+                {% if result.success %}
+                <a href="{{ path('sc_replace_text_backups') }}" class="btn btn-outline-primary ml-2">
+                    <i class="material-icons">history</i>
+                    {{ 'View Backups'|trans({}, 'Modules.Screplacetext.Admin') }}
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
