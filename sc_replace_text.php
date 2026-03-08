@@ -84,8 +84,10 @@ class sc_replace_text extends Module
             `old_value` MEDIUMTEXT,
             `new_value` MEDIUMTEXT,
             `created_at` DATETIME NOT NULL,
+            `id_shop` INT NOT NULL DEFAULT 0,
             INDEX `idx_operation` (`operation_id`),
-            INDEX `idx_table_col` (`table_name`, `column_name`)
+            INDEX `idx_table_col` (`table_name`, `column_name`),
+            INDEX `idx_id_shop` (`id_shop`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
 
         return Db::getInstance()->execute($sql);
